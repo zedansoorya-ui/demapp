@@ -34,7 +34,7 @@ if __name__=='__main__':
     done={json.loads(l)['gaia'] for l in open('vet.jsonl')} if os.path.exists('vet.jsonl') else set()
     x=x[~x.gaia.astype(str).isin(done)];x['shared']=shared(R,x,A);P=A.set_index('source_id')[['ra','dec']];print(len(x),'to vet',flush=True)
     lim=float(sys.argv[1]) if len(sys.argv)>1 else 1e9;T=time.time()
-    with ProcessPoolExecutor(3) as e,open('vet.jsonl','a') as f:
+    with ProcessPoolExecutor(int(sys.argv[2]) if len(sys.argv)>2 else 1) as e,open('vet.jsonl','a') as f:
         J=[e.submit(one,(r,*P.loc[r['gaia']])) for r in x.to_dict('records')]
         for j in as_completed(J): f.write(json.dumps(j.result())+'\n');f.flush()
     print('done',time.time()-T)

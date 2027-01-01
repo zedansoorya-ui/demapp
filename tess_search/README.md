@@ -1,8 +1,10 @@
-# Transit search of faint northern K/M dwarfs in public TESS data
+# TESS search for transiting giant planets around faint northern stars
 
-Status: **running** (started 1 Jan 2027). Nothing here is a confirmed planet.
+Status: running. Results here are interim. Everything listed is a **candidate at most, not a planet**.
 
-Run order: `gaia_sample.py` (Gaia DR3 sample) -> `get_wcs.py` -> `coverage.py` (sector coverage, ranking) -> compile `core.c`
-(`gcc -O3 -march=native -ffast-math -shared -fPIC -o libcore.so core.c -lm`) -> `known.py`, `val.py` (recovery tests) -> `drive.py` (search) -> `screen.py` (vetting).
+- `code/`: sample, search, vetting, transit fits, catalogue and publication lookups.
+- `results/stars_searched.parquet`: Gaia DR3 and TIC numbers of every star searched so far.
+- `results/vetted_signals.csv`: each signal checked in the raw full-frame images, with its status and any Zenodo record that mentions the star.
+- `results/plots/`: folded raw-image light curves with transit fits.
 
-Data: TGLC light curves (sectors 14-26, 40-53) streamed from the public bucket `stpubdata`; no light curves are stored.
+"No earlier report found yet" means not in the TOI, CTOI, confirmed-planet, Villanova or VSX lists, nor in the Zenodo files downloaded so far. That lookup is incomplete.

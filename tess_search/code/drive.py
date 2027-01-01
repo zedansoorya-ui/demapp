@@ -21,6 +21,6 @@ if __name__=='__main__':
     if len(sys.argv)>1 and sys.argv[1]=='plan': sys.exit()
     J=[(t,c,x[['source_id']+C]) for (t,c),x in d.groupby(['tier','chunk'])];del d
     r=np.random.default_rng(0);J=[J[i] for t in(1,2,3) for i in r.permutation([k for k,j in enumerate(J) if j[0]==t])]
-    with Pool(5,maxtasksperchild=2) as p: 
+    with Pool(4,maxtasksperchild=2) as p: 
         for _ in p.imap_unordered(go,J): pass
     print('ALL DONE')
