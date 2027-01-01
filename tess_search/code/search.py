@@ -43,12 +43,13 @@ def prep(rows,inj=None,conc=64):
         if not(0<sg<.2): return None
         return T,F.astype('f4'),A.astype('f4'),sg,c0,tic,tm
     D,bad=fetch(J,conc,reduce); G={};meta={};nf=len(D)
-    for (g,s,v),x in D.items():
+    for (g,s,v),x in list(D.items()):
         if x is None: continue
-        T,F,A,sg,c0,tic,tm=x;G.setdefault((s,v),[]).append((g,T,F,A,sg,c0+np.arange(len(T))));meta[g]=(tic,tm)
-    del D
+        D[(g,s,v)]=None;T,F,A,sg,c0,tic,tm=x;G.setdefault((s,v),[]).append((g,T,F,A,sg,c0+np.arange(len(T))));meta[g]=(tic,tm)
+    D=None
     S={}
-    for (s,v),L in G.items():
+    for (s,v) in list(G):
+        L=G.pop((s,v))
         lo=min(x[5][0] for x in L);hi=max(x[5][-1] for x in L)+1;Z=np.full((len(L),hi-lo),np.nan,'f4')
         for i,x in enumerate(L): Z[i,x[5][0]-lo:x[5][-1]+1-lo]=(x[2]-1)/x[4]
         if len(L)>=30:
@@ -75,7 +76,7 @@ def hourly(t,d,w):
 def refine(t,d,w,a,sec,P,t0,span):
     """finer period/epoch/duration fit at 30 min and the vetting numbers"""
     best=(0,)
-    for p in P+np.linspace(-1.5,1.5,31)*(.05*P/span):
+    for p in P+np.linspace(-1.6,1.6,25)*(.05*P/span):
         x=(t-t0+p/2)%p-p/2; m=abs(x)<.45; X,D,W=x[m],d[m],w[m]
         if len(X)<4: continue
         o=np.argsort(X);X,cy,cw=X[o],np.r_[0,np.cumsum((D*W)[o])],np.r_[0,np.cumsum(W[o])]
@@ -121,7 +122,7 @@ def star(L):
         if r is None: return first
         if first is None: first=r
         m=r.get('mes',0);bad=m>7 and r.get('ntr',1)>=1 and (r['maxfrac']>.7 or r['ntr']==1)
-        if not bad or n==4: break
+        if not bad or n==2: break
         n+=1;t0,P=r['ev0_t'],r['P'];k=abs(L['t']-t0)>max(.5,r['dur']/24)
         for q in('t','f','a','w','sec'): L[q]=L[q][k]
     for c in first:                       # keep the raw single-event record from the first pass
@@ -138,10 +139,10 @@ def star1(L):
     H=hourly(t,d,w);span=t[-1]-t[0];best=None
     # short periods: the year with more data; long periods: everything phased together
     y=H[0]+T0<2200;y=y if y.sum()>=(~y).sum() else ~y
-    for nm,(x,D,W),lo,hi in(('S',tuple(q[y] for q in H),1.0,3.),('L',H,3.,min(70.,max(span*.75,6)))):
+    for nm,(x,D,W),lo,hi in(('S',tuple(q[y] for q in H),1.5,3.),('L',H,3.,min(70.,max(span*.75,6)))):
         S=np.ptp(x)
         if S<5: continue
-        x0=x[0];P=(1/np.arange(1/hi,1/lo,.035/S));s,p0,_=bls(x-x0,D,W,P);k=int(s.argmax());md=np.median(s)
+        x0=x[0];P=(1/np.arange(1/hi,1/lo,.05/S));s,p0,_=bls(x-x0,D,W,P);k=int(s.argmax());md=np.median(s)
         if s[k]<6.3*beta:                      # noise peak: record it, skip the expensive fit
             if best is None: r.update(raw_snr=float(s[k]),raw_P=float(P[k]))
             continue
