@@ -14,6 +14,7 @@ for t,g,f,z in triage.keep:
 new={t:'' for t in '288469671 284190028 159346961 88776521 388813109 230287722 130256188 401422399 237236154'.split()}
 new.update({'323126559':'; weaker: transit longer than expected for the star','357718394':'; weaker: brighter star 4.4 arcsec away, probably a bound companion','8117053':'; weaker: event depths scatter','157588688':'; weaker: size uncertain','2007806338':'; weaker: companion star 2.1 arcsec away','125579832':'; weaker: near-grazing, faint star 1.0 arcsec away','27460778':'; weaker: only 5 transits'})
 old={t:'' for t in '264076399 219518777 298602134 376926230 468874215 159888695 232979864 230006777 156494322'.split()};old.update({'149363410':'; weaker: active emission-line star','219489489':'; weaker: one of 18 events far too deep'})
+old['468874215']='; weaker: in VSX as a variable of unknown type (Gaia, 2.1 h period, unrelated to the dip period)'
 old['219518777']="; another searcher's eclipse-checking code names this star (Zenodo 25244484), no published result found"
 S.update({t:C+w for t,w in {**old,**new}.items()})
 # matches found when the larger Zenodo files and GitHub repositories were read (same star and same period)

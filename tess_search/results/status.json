@@ -31,7 +31,7 @@
 "120313997": "eclipsing binary: 9 percent deep",
 "298602134": "candidate, no earlier report found (TOI, CTOI, ExoFOP, VSX, SIMBAD, Zenodo and public GitHub repositories; VizieR unchecked)",
 "376926230": "candidate, no earlier report found (TOI, CTOI, ExoFOP, VSX, SIMBAD, Zenodo and public GitHub repositories; VizieR unchecked)",
-"468874215": "candidate, no earlier report found (TOI, CTOI, ExoFOP, VSX, SIMBAD, Zenodo and public GitHub repositories; VizieR unchecked)",
+"468874215": "candidate, no earlier report found (TOI, CTOI, ExoFOP, VSX, SIMBAD, Zenodo and public GitHub repositories; VizieR unchecked); weaker: in VSX as a variable of unknown type (Gaia, 2.1 h period, unrelated to the dip period)",
 "388077572": "uncertain: poor Gaia astrometry (RUWE 5.9) suggests a companion star, so size unreliable; no earlier report found",
 "219739352": "uncertain: Gaia DR4 astrometric orbit and a faint star 1.7 arcsec away; no earlier report found",
 "230066370": "uncertain: grazing, 30.8 d; size unconstrained, could be eclipsing binary",
