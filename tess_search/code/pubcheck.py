@@ -15,7 +15,7 @@ def get(u,p,n=3):
 def one(t):
     a=A.loc[int(V.gaia[t])];c=f'{a.ra:.6f} {a.dec:+.6f}'
     q=f"SELECT b.main_id,b.otype,b.nbref,DISTANCE(POINT('ICRS',b.ra,b.dec),POINT('ICRS',{a.ra},{a.dec}))*3600 AS d FROM basic b WHERE CONTAINS(POINT('ICRS',b.ra,b.dec),CIRCLE('ICRS',{a.ra},{a.dec},0.00834))=1"
-    s=get('https://simbad.cds.unistra.fr/simbad/sim-tap/sync',dict(request='doQuery',lang='adql',format='csv',query=q))
+    s=get('https://simbad.cfa.harvard.edu/simbad/sim-tap/sync',dict(request='doQuery',lang='adql',format='csv',query=q))
     v=get('https://vizier.cds.unistra.fr/viz-bin/asu-tsv',{'-source':'','-c':c,'-c.rs':'3','-out.max':'3','-out':'_r'})
     x=get('https://exofop.ipac.caltech.edu/tess/target.php',dict(id=t,json=''))
     return t,s,v,x

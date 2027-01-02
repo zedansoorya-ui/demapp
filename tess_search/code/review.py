@@ -2,14 +2,18 @@
 import sys;sys.path.insert(0,'code');import pandas as pd,json,re,subprocess as sp,ast,os,vsx,listed
 from concurrent.futures import ThreadPoolExecutor
 v=pd.read_csv('/home/user/demapp/tess_search/results/vetted_signals.csv',dtype={'gaia':str,'tic':str});n=v[v.status=='needs review']
-open('ids_new.txt','w').write('\n'.join(list(n.tic)+list(n.gaia))+'\n');z=sp.Popen(['bash','code/pubgrep_new.sh'])
+open('ids_new.txt','w').write('\n'.join(list(n.tic)+list(n.gaia))+'\n');z=sp.Popen(['true'] if '--nogrep' in sys.argv else ['bash','code/pubgrep_new.sh'])
 P=pd.read_parquet('pass.parquet').drop_duplicates('gaia');P['gaia']=P.gaia.astype('int64').astype(str);x=P[P.gaia.isin(n.gaia)].copy();x['listed']=listed.listed(x)
 def near(r):
     try: return [(o['Name'],o['VariabilityType'],o.get('Period')) for o in vsx.near(r.ra,r.dec)]
     except Exception as e: return type(e).__name__
-def fit(g): 
+def ok(g):
+    try: return 'Rp_RJ' in ast.literal_eval(open('plots/fitlog_'+g).read().strip().split('\n')[-1])
+    except Exception: return False
+def fit(g):
+    if ok(g): return
     with open('plots/fitlog_'+g,'w') as o: sp.run(['ve/bin/python','code/fit.py',g],stdout=o,stderr=sp.STDOUT,timeout=600)
-with ThreadPoolExecutor(2) as p: x['vsx']=list(p.map(near,x.itertuples()));list(p.map(fit,x.gaia[x.listed.fillna('')=='']))
+with ThreadPoolExecutor(4) as p: x['vsx']=list(p.map(near,x.itertuples()));list(p.map(fit,x.gaia[x.listed.fillna('')=='']))
 z.wait();m=dict(zip(n.gaia,n.tic));H=json.load(open('hits.json'))
 for f in('hits_plain_new.txt','hits_zip_new.txt'):
     for l in open(f):
