@@ -15,6 +15,9 @@ new={t:'' for t in '288469671 284190028 159346961 88776521 388813109 230287722 1
 new.update({'323126559':'; weaker: transit longer than expected for the star','357718394':'; weaker: brighter star 4.4 arcsec away','8117053':'; weaker: event depths scatter','157588688':'; weaker: size uncertain','2007806338':'; weaker: companion star 2.1 arcsec away','125579832':'; weaker: near-grazing, faint star 1.0 arcsec away','27460778':'; weaker: only 5 transits'})
 old={t:'' for t in '264076399 219518777 298602134 376926230 468874215 159888695 232979864 230006777 156494322'.split()};old.update({'149363410':'; weaker: active emission-line star','219489489':'; weaker: one of 18 events far too deep'})
 S.update({t:C+w for t,w in {**old,**new}.items()})
+# matches found when the larger Zenodo files and GitHub repositories were read (same star and same period)
+DUP={'88776521':'GitHub ogienet/ogiebo-survey and macrogrants/skydex, as Ogiebo-31, 2026-12-24','130256188':'GitHub macrogrants/skydex, 61 giant-planet candidates, 2026-12-27','156494322':'Artemis planet candidates v12, Zenodo 25875509, 2027-01-01'}
+for t,w in DUP.items(): S[t]=pub(w);old.pop(t,None);new.pop(t,None)
 left=[t for t,*_ in triage.keep if t not in S];print('unassigned',left)
 subprocess.run(['ve/bin/python','code/save.py',json.dumps(S)],check=True)
 A=pd.read_parquet('cat/all.parquet',columns=['source_id','ra','dec','parallax']).set_index('source_id');R=pd.read_parquet('pass.parquet').drop_duplicates('gaia').set_index('gaia');o=[]
