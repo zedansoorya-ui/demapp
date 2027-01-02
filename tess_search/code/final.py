@@ -1,7 +1,7 @@
 """Final verdicts -> status.json, candidates.csv, eclipsing_binaries.csv"""
 import sys,json,re,subprocess,shutil,os;sys.path.insert(0,'code');import triage,pandas as pd
 O='/home/user/demapp/tess_search/results/';S=dict(triage.S)
-C='candidate, no earlier report found (TOI, CTOI, ExoFOP, VSX, SIMBAD, searchable Zenodo files; VizieR unchecked)'
+C='candidate, no earlier report found (TOI, CTOI, ExoFOP, VSX, SIMBAD, Zenodo and public GitHub repositories; VizieR unchecked)'
 pub=lambda w:'already reported: '+w
 P306=pub('306-candidate list, Zenodo 25672450');LAS=pub('Lastovka et al. 2026, Zenodo 23504163');T10=pub('TESS Ten Thousand eclipse catalogue (via Zenodo 23986126)')
 S.update({t:P306 for t in '1100994390 138418998 154452662 235668149 274676955 457108515'.split()});S.update({t:LAS for t in '219765998 219774789 219854818 233212125 255807400'.split()});S.update({t:T10 for t in '23673045 392385763'.split()})
@@ -17,6 +17,10 @@ old={t:'' for t in '264076399 219518777 298602134 376926230 468874215 159888695 
 S.update({t:C+w for t,w in {**old,**new}.items()})
 # matches found when the larger Zenodo files and GitHub repositories were read (same star and same period)
 DUP={'88776521':'GitHub ogienet/ogiebo-survey and macrogrants/skydex, as Ogiebo-31, 2026-12-24','130256188':'GitHub macrogrants/skydex, 61 giant-planet candidates, 2026-12-27','156494322':'Artemis planet candidates v12, Zenodo 25875509, 2027-01-01'}
+OG='GitHub ogienet/ogiebo-survey, 2026-12-28 or earlier'
+DUP.update({'288469671':OG+', as Ogiebo-123','264076399':OG+', listed as a signal with an unclear result','159346961':OG+', listed as a signal that passed its tests but fell below its planet-odds limit','219489489':OG+', listed as a signal below its planet-odds limit',
+'2007806338':'eclipsing binary, listed under the star 2.1 arcsec away, TIC 2007806329 (Kostov et al. 2025)','379632242':OG+', as Ogiebo-62','219726484':'PHANTOM candidate, Zenodo 25882057, 2027-01-01','258875279':'Zenodo 25672450 candidate list','400709629':'Zenodo 25672450 candidate list'})
+S['157588688']='likely eclipsing binary: red dwarf plus white dwarf; on two lists of such pairs (Li et al. 2025; Srinivas 2026, Zenodo 24609160)';old.pop('157588688',None);new.pop('157588688',None)
 for t,w in DUP.items(): S[t]=pub(w);old.pop(t,None);new.pop(t,None)
 left=[t for t,*_ in triage.keep if t not in S];print('unassigned',left)
 subprocess.run(['ve/bin/python','code/save.py',json.dumps(S)],check=True)
