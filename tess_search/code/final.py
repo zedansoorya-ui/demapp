@@ -1,0 +1,25 @@
+"""Final verdicts -> status.json, candidates.csv, eclipsing_binaries.csv"""
+import sys,json,re,subprocess,shutil,os;sys.path.insert(0,'code');import triage,pandas as pd
+O='/home/user/demapp/tess_search/results/';S=dict(triage.S)
+C='candidate, no earlier report found (TOI, CTOI, ExoFOP, VSX, SIMBAD, searchable Zenodo files; VizieR unchecked)'
+pub=lambda w:'already reported: '+w
+P306=pub('306-candidate list, Zenodo 25672450');LAS=pub('Lastovka et al. 2026, Zenodo 23504163');T10=pub('TESS Ten Thousand eclipse catalogue (via Zenodo 23986126)')
+S.update({t:P306 for t in '1100994390 138418998 154452662 235668149 274676955 457108515'.split()});S.update({t:LAS for t in '219765998 219774789 219854818 233212125 255807400'.split()});S.update({t:T10 for t in '23673045 392385763'.split()})
+S.update({'219762726':'already reported and rejected as a nearby false positive (Lastovka et al. 2026)','406537067':pub('Zenodo 25676476'),'72516862':pub('Zenodo 24429673'),'8353650':pub('Zenodo 25856461'),'43216578':pub('Zenodo 25682404, as a probable double star'),'468784322':pub('eclipsing binary, Zenodo 25655484'),
+'316822151':'not ours to claim: no published report found, but another team has HPF spectra on ExoFOP; about 1.2 RJ on an M dwarf',
+'18536343':'eclipsing binary: strong out-of-eclipse variation','1920619810':'likely eclipsing binary: about 9 percent deep, signal fits a neighbour better','391861345':'rejected: depth not repeatable','103099997':'uncertain: a star 4.6 arcsec away fits as well','379632242':'uncertain: transit too long for the star (density off by 1.1 dex)'})
+S.update({'1400897859':'uncertain: host ambiguous, star 2.1 arcsec away is 1.8 mag brighter','840770678':'uncertain: unresolved star 1.2 arcsec away','462870995':'uncertain: star 5.1 arcsec away fits as well','69461733':'uncertain: crowded, several stars within 3 arcsec','198511758':'uncertain: Gaia DR4 orbit of 414 d shows a massive companion','172534565':'uncertain: only two dips (54.1 d)','18475926':'uncertain: weak, S/N 12','219726484':'uncertain: weak, S/N 14'})
+for t,g,f,z in triage.keep:
+    if t not in S and float(f['ruwe'])>3: S[t]=f"uncertain: Gaia fit poor (RUWE {f['ruwe']}), probably an unresolved double star"
+new={t:'' for t in '288469671 284190028 159346961 88776521 388813109 230287722 130256188 401422399 237236154'.split()}
+new.update({'323126559':'; weaker: transit longer than expected for the star','357718394':'; weaker: brighter star 4.4 arcsec away','8117053':'; weaker: event depths scatter','157588688':'; weaker: size uncertain','2007806338':'; weaker: companion star 2.1 arcsec away','125579832':'; weaker: near-grazing, faint star 1.0 arcsec away','27460778':'; weaker: only 5 transits'})
+old={t:'' for t in '264076399 219518777 298602134 376926230 468874215 159888695 232979864 230006777 156494322'.split()};old.update({'149363410':'; weaker: active emission-line star','219489489':'; weaker: one of 18 events far too deep'})
+S.update({t:C+w for t,w in {**old,**new}.items()})
+left=[t for t,*_ in triage.keep if t not in S];print('unassigned',left)
+subprocess.run(['ve/bin/python','code/save.py',json.dumps(S)],check=True)
+A=pd.read_parquet('cat/all.parquet',columns=['source_id','ra','dec','parallax']).set_index('source_id');R=pd.read_parquet('pass.parquet').drop_duplicates('gaia').set_index('gaia');o=[]
+for t,w in {**old,**new}.items():
+    f=json.load(open(f'plots/fit_{t}.json'));g=int(f['gaia']);a=A.loc[g];o.append(dict(TIC=t,gaia_dr3=str(g),ra=round(a.ra,5),dec=round(a.dec,5),Tmag=round(R.tmag[g],2),distance_pc=round(1000/a.parallax),star_radius_Rsun=round(R.R[g],3),period_d=round(f['P'],5),t0_btjd=round(f['t0'],4),radius_RJ=round(f['Rp_RJ'],2),radius_err_RJ=round(f['Rp_sig'],2),snr=round(f['sn']),sectors=f.get('nsec'),strength='weaker' if w else 'stronger',note=w.strip('; ')));shutil.copy(f'plots/fit_{t}.png',O+'plots/')
+D=pd.DataFrame(o).sort_values(['strength','snr'],ascending=[True,False]);D.to_csv(O+'candidates.csv',index=False);print(D.drop(columns=['gaia_dr3','ra','dec']).to_string())
+v=pd.read_csv(O+'vetted_signals.csv',dtype={'gaia':str,'tic':str});e=v[v.status.str.contains('eclipsing binary',case=False)&~v.status.str.contains('^already|earlier|reported',case=False)];e[['tic','gaia','P','t0','all_dep','status','zenodo_records_mentioning']].to_csv(O+'eclipsing_binaries.csv',index=False);print(len(e),'EBs')
+for w in('^candidate','^uncertain','^already','eclipsing binary','not seen','another star','needs review','not confirmed'): print(w,v.status.str.contains(w).sum())
