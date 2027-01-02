@@ -22,10 +22,12 @@ Updated 2027-01-02. Everything listed is a **candidate, not a planet**. None has
 
 Each candidate passed: repeat detection in raw full-frame images, odd/even depths, a secondary-eclipse scan, location of the dimming star, a transit fit using the star's density, and Gaia checks for companions. Gaia velocities for stars this faint are too noisy to rule out a small stellar companion.
 
-"No earlier report found" covers the TOI, CTOI, confirmed-planet, Villanova and VSX lists, ExoFOP, SIMBAD and about 5,200 Zenodo files.
+"No earlier report found" covers the TOI, CTOI, confirmed-planet, Villanova and VSX lists, ExoFOP, SIMBAD, about 9,000 Zenodo files and 646 GitHub repositories.
 
 ## Limits
 
 - VizieR was unavailable, so its catalogues were not checked.
-- Larger Zenodo files and other people's GitHub repositories are still being read. So far nine of the first 27 candidates have been removed; the reason for each is in `vetted_signals.csv`.
+- 646 public GitHub repositories were searched by star number and sky position. Twelve more could not be downloaded, and 12 tables in `carldr/tess-transiting-planet-search` are in storage that could not be reached.
+- The last large Zenodo files are still being read. Images, numerical array files and records that cannot list candidates were skipped.
+- Nine of the first 27 candidates were removed after these searches; the reason for each is in `vetted_signals.csv`.
 - Recovery test: 14 of 19 confirmed planets in the sample. Injected 0.6-1.2 Jupiter-radius planets were recovered 76-100% of the time below 3 days, falling to 39% at 25-60 days.

@@ -12,8 +12,9 @@ S.update({'1400897859':'uncertain: host ambiguous, star 2.1 arcsec away is 1.8 m
 for t,g,f,z in triage.keep:
     if t not in S and float(f['ruwe'])>3: S[t]=f"uncertain: Gaia fit poor (RUWE {f['ruwe']}), probably an unresolved double star"
 new={t:'' for t in '288469671 284190028 159346961 88776521 388813109 230287722 130256188 401422399 237236154'.split()}
-new.update({'323126559':'; weaker: transit longer than expected for the star','357718394':'; weaker: brighter star 4.4 arcsec away','8117053':'; weaker: event depths scatter','157588688':'; weaker: size uncertain','2007806338':'; weaker: companion star 2.1 arcsec away','125579832':'; weaker: near-grazing, faint star 1.0 arcsec away','27460778':'; weaker: only 5 transits'})
+new.update({'323126559':'; weaker: transit longer than expected for the star','357718394':'; weaker: brighter star 4.4 arcsec away, probably a bound companion','8117053':'; weaker: event depths scatter','157588688':'; weaker: size uncertain','2007806338':'; weaker: companion star 2.1 arcsec away','125579832':'; weaker: near-grazing, faint star 1.0 arcsec away','27460778':'; weaker: only 5 transits'})
 old={t:'' for t in '264076399 219518777 298602134 376926230 468874215 159888695 232979864 230006777 156494322'.split()};old.update({'149363410':'; weaker: active emission-line star','219489489':'; weaker: one of 18 events far too deep'})
+old['219518777']="; another searcher's eclipse-checking code names this star (Zenodo 25244484), no published result found"
 S.update({t:C+w for t,w in {**old,**new}.items()})
 # matches found when the larger Zenodo files and GitHub repositories were read (same star and same period)
 DUP={'88776521':'GitHub ogienet/ogiebo-survey and macrogrants/skydex, as Ogiebo-31, 2026-12-24','130256188':'GitHub macrogrants/skydex, 61 giant-planet candidates, 2026-12-27','156494322':'Artemis planet candidates v12, Zenodo 25875509, 2027-01-01'}
@@ -26,7 +27,7 @@ left=[t for t,*_ in triage.keep if t not in S];print('unassigned',left)
 subprocess.run(['ve/bin/python','code/save.py',json.dumps(S)],check=True)
 A=pd.read_parquet('cat/all.parquet',columns=['source_id','ra','dec','parallax']).set_index('source_id');R=pd.read_parquet('pass.parquet').drop_duplicates('gaia').set_index('gaia');o=[]
 for t,w in {**old,**new}.items():
-    f=json.load(open(f'plots/fit_{t}.json'));g=int(f['gaia']);a=A.loc[g];o.append(dict(TIC=t,gaia_dr3=str(g),ra=round(a.ra,5),dec=round(a.dec,5),Tmag=round(R.tmag[g],2),distance_pc=round(1000/a.parallax),star_radius_Rsun=round(R.R[g],3),period_d=round(f['P'],5),t0_btjd=round(f['t0'],4),radius_RJ=round(f['Rp_RJ'],2),radius_err_RJ=round(f['Rp_sig'],2),snr=round(f['sn']),sectors=f.get('nsec'),strength='weaker' if w else 'stronger',note=w.strip('; ')));shutil.copy(f'plots/fit_{t}.png',O+'plots/')
+    f=json.load(open(f'plots/fit_{t}.json'));g=int(f['gaia']);a=A.loc[g];o.append(dict(TIC=t,gaia_dr3=str(g),ra=round(a.ra,5),dec=round(a.dec,5),Tmag=round(R.tmag[g],2),distance_pc=round(1000/a.parallax),star_radius_Rsun=round(R.R[g],3),period_d=round(f['P'],5),t0_btjd=round(f['t0'],4),radius_RJ=round(f['Rp_RJ'],2),radius_err_RJ=round(f['Rp_sig'],2),snr=round(f['sn']),sectors=f.get('nsec'),strength='weaker' if 'weaker' in w else 'stronger',note=w.strip('; ')));shutil.copy(f'plots/fit_{t}.png',O+'plots/')
 D=pd.DataFrame(o).sort_values(['strength','snr'],ascending=[True,False]);D.to_csv(O+'candidates.csv',index=False);print(D.drop(columns=['gaia_dr3','ra','dec']).to_string())
 v=pd.read_csv(O+'vetted_signals.csv',dtype={'gaia':str,'tic':str});e=v[v.status.str.contains('eclipsing binary',case=False)&~v.status.str.contains('^already|earlier|reported',case=False)];e[['tic','gaia','P','t0','all_dep','status','zenodo_records_mentioning']].to_csv(O+'eclipsing_binaries.csv',index=False);print(len(e),'EBs')
 for w in('^candidate','^uncertain','^already','eclipsing binary','not seen','another star','needs review','not confirmed'): print(w,v.status.str.contains(w).sum())
